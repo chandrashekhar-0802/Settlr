@@ -4,7 +4,6 @@
 src/
   app/                 Next.js App Router routes (see README for the route list)
     api/               Route handlers: inquiries, provider applications (zod-validated, rate-limited)
-    admin/             Server-rendered, admin-only (checked in the database, not the client)
   components/          UI: header/footer, ui primitives, listing cards, hero 3D scene, plan widgets
   lib/
     types.ts           Domain types (Listing, RelocationProfile, ChecklistItem…)
@@ -14,9 +13,8 @@ src/
     commute.ts         Distance + commute estimates from stored coordinates and stated assumptions
     filters.ts         Search / filter / sort / paginate — pure
     checklist.ts       Default tasks relative to the move date
-    store.tsx          Client user-state store (localStorage in demo, Supabase rows when signed in)
+    store.tsx          Visitor state store — browser localStorage only (no accounts)
     supabase/          Browser + server clients
-  proxy.ts             Session refresh + optimistic redirect for private routes (connected mode)
 supabase/
   migrations/          Schema, RLS policies, admin function
   seed.sql             Optional demo rows (flagged is_demo)
@@ -30,9 +28,8 @@ tests/e2e              Playwright: main journeys + screenshot sweep
 |---|---|---|
 | Listings | `demo-data.ts`, all `DEMO` | `listings` table, `published = true` only |
 | User data | this browser's localStorage | user-owned rows under RLS |
-| Auth | none — banner says "Demo mode" | Supabase email/password, reset, sessions |
-| Inquiries / provider applications | validated, kept in this browser, UI says nothing was sent | stored in DB; admins review |
-| Admin | locked with setup instructions | `is_admin()` in Postgres |
+| Accounts | none | none — open to everyone, no login |
+| Inquiries / provider applications / reports | validated, kept in this browser, UI says nothing was sent | stored in DB; the team reviews them in Supabase → Table Editor |
 
 ## Planning engine
 
@@ -49,10 +46,10 @@ User replacements are stored as `choices[slot] = listingId | "none"` and the pla
 ## Security
 
 - Secrets only in env vars; `.env*` ignored except `.env.example`.
-- RLS on every table. User tables: `user_id = auth.uid()`. Listings: public read of published rows only; writes admin-only.
-- Admin = row in `admins`, which has no client write policy (set via SQL / service role). `is_admin()` is `security definer` and checked in RLS and on the server — never from user metadata.
+- No accounts (removed in December 2026: confirmation and reset emails could not be delivered reliably, so login blocked people). Visitor data stays in their browser.
+- RLS on every table, least-privilege grants (`0002_grants.sql`). The public key can only read published listings and insert inquiries / applications (always `pending`) / reports. It cannot read anything submitted, create or edit listings, or approve anything.
+- Listings, applications and inquiries are managed by the team in the Supabase dashboard (service access), not through the website. The per-user tables and `admins` from `0001` are kept but unused.
 - Server routes validate with zod, cap field lengths, and rate-limit per IP (in-memory per instance — see note in code).
-- Login redirects only accept same-site relative paths.
 
 ## Checkpoint reviews
 

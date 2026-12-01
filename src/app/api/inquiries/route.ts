@@ -16,22 +16,20 @@ export async function POST(req: Request) {
   const listing = await getListing(d.listingId);
   if (!listing) return NextResponse.json({ error: "That listing is no longer available." }, { status: 404 });
 
-  const sb = await supabaseServer();
+  const sb = supabaseServer();
   if (!sb) {
     // Demo mode: validated, but nothing is stored server-side or sent to anyone.
     return NextResponse.json({ ok: true, stored: false, emailed: false, demo: true });
   }
-  const { data: u } = await sb.auth.getUser();
   const { error } = await sb.from("service_inquiries").insert({
     listing_id: listing.id,
     listing_name: listing.name,
-    user_id: u.user?.id ?? null,
     name: d.name,
     email: d.email,
     phone: d.phone || null,
     move_date: d.moveDate || null,
     message: d.message,
-  });
+  }).abortSignal(AbortSignal.timeout(6000));
   if (error) {
     console.error("inquiry insert failed:", error.code);
     return NextResponse.json({ error: "Could not save your inquiry. Please try again." }, { status: 500 });

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const errors: string[] = [];
 // WebKit reports Next.js prefetches (?_rsc=) aborted by a navigation as "access control checks" errors. Harmless; nothing else is ignored.
-const ABORTED_PREFETCH = /\?_rsc=\S+ due to access control checks/;
+const ABORTED_PREFETCH = /[?&]_rsc=\S+ due to access control checks/;
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
   page.on("pageerror", (e) => !ABORTED_PREFETCH.test(e.message) && errors.push(e.message));
@@ -128,11 +128,32 @@ test("commute estimates are labelled as estimates", async ({ page }) => {
   await expect(page.getByText(/Method:/).first()).toBeVisible();
 });
 
-test("admin and auth are honest in demo mode", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page.getByText(/requires a configured backend/i)).toBeVisible();
-  await page.goto("/login");
-  await expect(page.getByText(/Accounts aren.t enabled/)).toBeVisible();
+test("open to everyone: no login, private pages work without an account", async ({ page, request }) => {
+  for (const path of ["/login", "/sign-up", "/reset-password", "/update-password", "/admin", "/auth/callback"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /log ?in|sign ?up/i })).toHaveCount(0);
+  // Every app page opens directly — no redirect to a login screen.
+  for (const path of ["/dashboard", "/my-plan", "/budget", "/saved", "/checklist", "/profile", "/settings", "/compare"]) {
+    await page.goto(path);
+    expect(new URL(page.url()).pathname, path).toBe(path);
+  }
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Your data", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download my data (JSON)" })).toBeVisible();
+});
+
+test("data persists in this browser and can be deleted", async ({ page }) => {
+  await onboard(page);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welcome to your new beginning." })).toBeVisible();
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Delete my data" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete permanently" }).click();
+  await page.waitForURL("**/?deleted=1");
+  await page.goto("/dashboard");
+  await expect(page.getByText("Let's set up your move first")).toBeVisible();
 });
 
 test("provider application validates", async ({ page }) => {

@@ -11,16 +11,16 @@ export default function Page() {
       <ul>
         <li><strong>Relocation answers</strong>: city, workplace area, move date, monthly budget, priorities and needs.</li>
         <li><strong>Your activity</strong>: saved listings, plan choices, checklist tasks and inquiries you send.</li>
-        <li><strong>Account details</strong> (only if you create an account): email address and a securely hashed password managed by our authentication provider, Supabase.</li>
+        <li><strong>Inquiries and applications you send</strong>: the name, email, phone and message you type into an inquiry, provider application or listing report.</li>
       </ul>
       <h2>Where it is stored</h2>
-      <p>In <strong>demo mode</strong>, everything stays in your browser&apos;s local storage and never reaches our servers. When you have an <strong>account</strong>, your data is stored in our Supabase database, protected by row-level security so only you can read your relocation plan.</p>
+      <p>Settlr has no accounts. Your relocation answers, plan, checklist, saved items and inquiry history are kept in your browser&apos;s local storage on your device and never reach our servers. Only inquiries, provider applications and listing reports you choose to send are stored in our database (Supabase), where only the Settlr team can read them.</p>
       <h2>How we use it</h2>
       <p>Only to build and show your plan, and to pass your inquiry to the Settlr team for follow-up. We do not sell your data, and we do not send promotional email automatically.</p>
       <h2>Maps</h2>
       <p>When you open a map, your browser loads tiles from OpenStreetMap&apos;s tile servers, which can see your IP address. We never send your location — maps use stored area coordinates only.</p>
       <h2>Your rights</h2>
-      <p>You can download or permanently delete your data at any time from <Link href="/settings">Settings</Link>. Deleting your account removes your profile, plan, checklist, saved items and inquiries.</p>
+      <p>You can download or permanently delete your data at any time from <Link href="/settings">Settings</Link>. Deleting removes your profile, plan, checklist, saved items and inquiry history from this browser. To remove an inquiry or application you already sent, contact us.</p>
       <h2>Contact</h2>
       <p>See <Link href="/contact">Contact</Link>.</p>
     </ProsePage>

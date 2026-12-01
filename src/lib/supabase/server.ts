@@ -1,38 +1,17 @@
 import "server-only";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 
-/** Server Supabase client bound to the request's auth cookies. Null in demo mode. RLS applies as the signed-in user. */
-export async function supabaseServer() {
+/**
+ * Server Supabase client using the public (anon) key. No user sessions: Settlr has no accounts.
+ * Reads are cached for 60 s (Next.js data cache) so listing pages stay fast and still pick up changes within a minute.
+ * Null in demo mode. Row Level Security decides what the anon key may read or insert.
+ */
+export function supabaseServer() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-  const store = await cookies();
-  return createServerClient(url, key, {
-    cookies: {
-      getAll: () => store.getAll(),
-      setAll: (list) => {
-        try {
-          list.forEach(({ name, value, options }) => store.set(name, value, options));
-        } catch {
-          // Called from a Server Component: proxy.ts refreshes the session instead.
-        }
-      },
-    },
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60 } }) },
   });
-}
-
-export async function currentUser() {
-  const sb = await supabaseServer();
-  if (!sb) return null;
-  const { data } = await sb.auth.getUser();
-  return data.user;
-}
-
-/** Admin check runs in the database (is_admin() reads the admins table, which only the service role can write). */
-export async function isAdmin() {
-  const sb = await supabaseServer();
-  if (!sb) return false;
-  const { data, error } = await sb.rpc("is_admin");
-  return !error && data === true;
 }

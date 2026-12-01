@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const d = parsed.data;
   if (d.hp) return NextResponse.json({ ok: true, stored: false });
 
-  const sb = await supabaseServer();
+  const sb = supabaseServer();
   if (!sb) return NextResponse.json({ ok: true, stored: false, demo: true });
 
   // RLS only allows inserting status = 'pending'; verification is a separate admin step.
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     pricing: d.pricing,
     website: d.website || null,
     notes: d.notes || null,
-  });
+  }).abortSignal(AbortSignal.timeout(6000));
   if (error) {
     console.error("provider application insert failed:", error.code);
     return NextResponse.json({ error: "Could not submit right now. Please try again." }, { status: 500 });

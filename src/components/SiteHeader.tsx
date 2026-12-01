@@ -23,7 +23,7 @@ const APP_NAV = [
 ];
 
 export function SiteHeader({ app = false }: { app?: boolean }) {
-  const { state, user, connected } = useSettlr();
+  const { state } = useSettlr();
   const path = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
   const items = app ? APP_NAV : NAV;
@@ -50,11 +50,6 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
           })}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
-          {connected && !user && (
-            <Link href="/login" className={btn("ghost")}>
-              Log in
-            </Link>
-          )}
           {app ? (
             <Link href="/profile" className={btn("secondary")}>
               Profile
@@ -97,11 +92,6 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
           <Link href={hasPlan ? "/dashboard" : "/onboarding"} onClick={close} className={btn("primary", "mt-4")}>
             {hasPlan ? "My dashboard" : "Start settling"}
           </Link>
-          {connected && !user && (
-            <Link href="/login" onClick={close} className={btn("secondary", "mt-2")}>
-              Log in
-            </Link>
-          )}
         </nav>
       </dialog>
     </header>

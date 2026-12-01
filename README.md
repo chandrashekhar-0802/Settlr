@@ -9,7 +9,8 @@ Settlr helps people relocating for their first job find a stay, food, a commute 
 - Explore stays, food, commute options and essentials with search, filters, sorting, pagination and a map
 - Save, compare, swap items in the plan and watch the budget recalculate
 - Budget planner (monthly vs one-time vs deposits vs optional), moving checklist, inquiries
-- Provider applications + admin review (Supabase, RLS-enforced)
+- No sign-up or login: open to everyone; each visitor's plan is saved in their own browser
+- Inquiries, provider applications and listing reports saved to Supabase for the team to review
 
 > **Honesty note:** all listings in this MVP are sample data shown with a **DEMO** badge. Nothing is marked verified without a real verification process. Settlr does not process payments. Commute times and costs are estimates from stated assumptions, not live data.
 
@@ -39,9 +40,7 @@ Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS 4 · Three.js / Re
 | `/explore/transport` | Commute estimates with stated method |
 | `/services/[id]` | Service detail, inquiry, save, compare, report |
 | `/saved`, `/compare`, `/checklist`, `/profile`, `/settings` | Shortlist, side-by-side comparison, dated checklist, profile, data export/deletion |
-| `/login`, `/sign-up`, `/reset-password`, `/update-password` | Supabase auth (connected mode) |
 | `/provider/apply`, `/for-employers`, `/help`, `/about`, `/contact`, `/privacy`, `/terms` | Public pages |
-| `/admin` | Admin (server + RLS enforced; locked in demo mode) |
 
 ## Quality checks
 

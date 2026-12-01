@@ -31,8 +31,7 @@ for (const f of readdirSync("supabase/migrations").filter((f) => f.endsWith(".sq
 await db.query(readFileSync("supabase/seed.sql", "utf8"));
 const n = (await db.query("select count(*)::int n from public.listings")).rows[0].n;
 const rls = (await db.query("select count(*)::int n from pg_tables where schemaname='public' and not rowsecurity")).rows[0].n;
-const admins = (await db.query("select count(*)::int n from public.admins")).rows[0].n;
-console.log(`listings: ${n} · tables without RLS: ${rls} · admins: ${admins}`);
+console.log(`listings: ${n} · tables without RLS: ${rls}`);
 if (rls) console.error("WARNING: some public tables have RLS disabled");
 await db.end();
-console.log("done. To make yourself admin after signing up, run in the Supabase SQL editor:\n  insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';");
+console.log("done. Review inquiries, provider applications and reports in Supabase → Table Editor.");

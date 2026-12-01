@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 const base = process.argv[2] ?? "http://localhost:3100";
-const routes = (process.argv[3] ?? "/,/onboarding,/dashboard,/explore,/explore/accommodation,/explore/food,/explore/transport,/explore/essentials,/my-plan,/budget,/compare,/checklist,/services/acc-5,/for-employers,/provider/apply,/admin,/help").split(",");
+const routes = (process.argv[3] ?? "/,/onboarding,/dashboard,/explore,/explore/accommodation,/explore/food,/explore/transport,/explore/essentials,/my-plan,/budget,/compare,/checklist,/services/acc-5,/for-employers,/provider/apply,/settings,/help").split(",");
 const widths = (process.env.WIDTHS ?? "1440,1024,390").split(",").map(Number);
 const state = {
   profile: { city: "pune", workplace: { name: "Hinjewadi Phase 1", area: "Hinjewadi", lat: 18.5912, lng: 73.738 }, moveDate: "2027-01-15", budget: 25000, priorities: ["close-to-work", "food-convenience"], needs: ["accommodation", "food", "commute", "wifi", "laundry", "furniture"], name: "Asha" },

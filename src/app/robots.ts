@@ -4,7 +4,7 @@ const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/dashboard", "/my-plan", "/budget", "/saved", "/checklist", "/profile", "/settings", "/auth/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/dashboard", "/my-plan", "/budget", "/saved", "/checklist", "/profile", "/settings"] },
     sitemap: `${base}/sitemap.xml`,
   };
 }

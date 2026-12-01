@@ -11,10 +11,9 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
   if (!(await getListing(parsed.data.listingId))) return NextResponse.json({ error: "Listing not found." }, { status: 404 });
-  const sb = await supabaseServer();
+  const sb = supabaseServer();
   if (!sb) return NextResponse.json({ ok: true, stored: false });
-  const { data: u } = await sb.auth.getUser();
-  const { error } = await sb.from("listing_reports").insert({ listing_id: parsed.data.listingId, reason: parsed.data.reason, user_id: u.user?.id ?? null });
+  const { error } = await sb.from("listing_reports").insert({ listing_id: parsed.data.listingId, reason: parsed.data.reason }).abortSignal(AbortSignal.timeout(6000));
   if (error) return NextResponse.json({ error: "Could not file the report." }, { status: 500 });
   return NextResponse.json({ ok: true, stored: true });
 }
