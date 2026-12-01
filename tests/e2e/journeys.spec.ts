@@ -13,6 +13,14 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors, errors.join("\n")).toEqual([]));
 
+/** Navigate like a visitor: header link on desktop, the menu on phones. */
+async function navTo(page: Page, label: string) {
+  const desktop = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label, exact: true });
+  if (await desktop.isVisible()) return desktop.click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: label, exact: true }).click();
+}
+
 async function onboard(page: Page, budget = "25000") {
   await page.goto("/onboarding");
   await expect(page.getByRole("heading", { name: "Where are you moving?" })).toBeVisible();
@@ -99,18 +107,24 @@ test("explore: filter, save/unsave, compare and inquire", async ({ page, isMobil
 
 test("plan replacement recalculates budget; checklist add/check/delete persists", async ({ page }) => {
   await onboard(page);
+  // Read the "Total monthly" footer straight from the DOM: Playwright's Firefox text lookup on this
+  // row intermittently returns "" even though the page shows the correct total.
+  const amount = () => page.evaluate(() => document.querySelector("tfoot")?.textContent?.match(/₹[\d,]+/)?.[0] ?? null);
   await page.goto("/budget");
-  const total = page.locator("tfoot td").last();
-  const before = await total.textContent();
+  await expect.poll(amount).toMatch(/₹/);
+  const before = await amount();
   await page.goto("/my-plan");
   const stay = page.getByLabel("Replace Stay");
   const last = await stay.evaluate((s: HTMLSelectElement) => s.options[s.options.length - 1].value);
   await stay.selectOption(last);
   await expect(page.getByText("Your pick").first()).toBeVisible();
   await page.goto("/budget");
-  await expect(total).not.toHaveText(before!);
-
-  await page.goto("/checklist");
+  await expect.poll(amount).toMatch(/₹/);
+  await expect.poll(amount).not.toBe(before);
+  // Go on the way a visitor does (in-app link). A hard page.goto() here races the Next.js router's
+  // history update on /budget, which Playwright's Firefox driver then waits on forever.
+  await navTo(page, "Checklist");
+  await page.waitForURL("**/checklist");
   await expect(page.getByText(/of \d+ tasks done/)).toBeVisible();
   await page.getByLabel("Task", { exact: true }).fill("Buy a pressure cooker");
   await page.getByRole("button", { name: "Add task" }).click();
